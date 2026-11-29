@@ -1,6 +1,8 @@
 package com.example.trabalhofinalprog.model;
 
-/** Janela de horário em que o professor atende. diaSemana segue Calendar.DAY_OF_WEEK (1=domingo..7=sábado). */
+/**
+ * Janela de horário em que o professor atende. diaSemana segue Calendar.DAY_OF_WEEK (1=domingo..7=sábado).
+ */
 public class Disponibilidade {
 
     private static final String[] DIAS = {
@@ -28,25 +30,56 @@ public class Disponibilidade {
         return diaSemana >= 1 && diaSemana <= 7 ? DIAS[diaSemana] : "";
     }
 
-    public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
+    public long getId() {
+        return id;
+    }
 
-    public long getIdProfessor() { return idProfessor; }
-    public void setIdProfessor(long idProfessor) { this.idProfessor = idProfessor; }
+    public void setId(long id) {
+        this.id = id;
+    }
 
-    public int getDiaSemana() { return diaSemana; }
-    public void setDiaSemana(int diaSemana) { this.diaSemana = diaSemana; }
+    public long getIdProfessor() {
+        return idProfessor;
+    }
 
-    public String getHoraInicio() { return horaInicio; }
-    public void setHoraInicio(String horaInicio) { this.horaInicio = horaInicio; }
+    public void setIdProfessor(long idProfessor) {
+        this.idProfessor = idProfessor;
+    }
 
-    public String getHoraFim() { return horaFim; }
-    public void setHoraFim(String horaFim) { this.horaFim = horaFim; }
+    public int getDiaSemana() {
+        return diaSemana;
+    }
 
-    public String getNomeDia() { return nomeDoDia(diaSemana); }
+    public void setDiaSemana(int diaSemana) {
+        this.diaSemana = diaSemana;
+    }
 
-    public String getHorario() { return horaInicio + " às " + horaFim; }
+    public String getHoraInicio() {
+        return horaInicio;
+    }
+
+    public void setHoraInicio(String horaInicio) {
+        this.horaInicio = horaInicio;
+    }
+
+    public String getHoraFim() {
+        return horaFim;
+    }
+
+    public void setHoraFim(String horaFim) {
+        this.horaFim = horaFim;
+    }
+
+    public String getNomeDia() {
+        return nomeDoDia(diaSemana);
+    }
+
+    public String getHorario() {
+        return horaInicio + " às " + horaFim;
+    }
 
     @Override
-    public String toString() { return getNomeDia() + " - " + getHorario(); }
+    public String toString() {
+        return getNomeDia() + " - " + getHorario();
+    }
 }

@@ -15,9 +15,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
 import com.example.trabalhofinalprog.controller.DisponibilidadeController;
 import com.example.trabalhofinalprog.model.Disponibilidade;
-import com.example.trabalhofinalprog.util.Sessao;
+
 
 public class Disbonibilidade extends AppCompatActivity {
     private Spinner diaSemana;
@@ -41,7 +42,7 @@ public class Disbonibilidade extends AppCompatActivity {
 
         disponibilidadeController = new DisponibilidadeController(this);
         disponibilidade = new Disponibilidade();
-        long id = Sessao.getUsuarioId(this);
+        long id = getIntent().getLongExtra("idUsuario", -1);
         diaSemana = findViewById(R.id.spDiaSemana);
         horaFinal = findViewById(R.id.etHorarioFim);
         horaInicial = findViewById(R.id.etHorarioInicio);
@@ -90,13 +91,13 @@ public class Disbonibilidade extends AppCompatActivity {
         String inicio = normalizaHora(horaInicial.getText().toString());
         String fina = normalizaHora(horaFinal.getText().toString());
 
-        if(TextUtils.isEmpty(inicio) || TextUtils.isEmpty(fina)){
+        if (TextUtils.isEmpty(inicio) || TextUtils.isEmpty(fina)) {
             Toast.makeText(getApplicationContext(), "Preencha todos os campos!!!", Toast.LENGTH_SHORT).show();
             return;
         }
 
         disponibilidadeController = new DisponibilidadeController(this);
-        long id = Sessao.getUsuarioId(this);
+        long id = getIntent().getLongExtra("idUsuario", -1);
         int opcao = diaSemana.getSelectedItemPosition() + 1;
         disponibilidade = new Disponibilidade(id, opcao, inicio, fina);
         long resultado = disponibilidadeController.inserir(disponibilidade);
@@ -122,6 +123,7 @@ public class Disbonibilidade extends AppCompatActivity {
         horaFinal.setText("");
         adapterLista.clear();
         adapterLista.addAll(disponibilidadeController.listarPorProfessor(id));
+        this.recreate();
     }
 
     private String normalizaHora(String hora) {
@@ -129,4 +131,13 @@ public class Disbonibilidade extends AppCompatActivity {
         return hora.matches("[0-9]:[0-5][0-9]") ? "0" + hora : hora;
     }
 
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (adapterLista != null) {
+            adapterLista.clear();
+            adapterLista.addAll(disponibilidadeController.listarPorProfessor(getIntent().getLongExtra("idUsuario", -1)));
+        }
+    }
 }

@@ -11,26 +11,33 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
 import com.example.trabalhofinalprog.model.Solicitacao;
 import com.example.trabalhofinalprog.model.Usuario;
+import com.example.trabalhofinalprog.controller.UsuarioController;
 import com.example.trabalhofinalprog.controller.SolicitacaoController;
-import com.example.trabalhofinalprog.util.Sessao;
+
 
 public class ItemSolicitacao extends AppCompatActivity {
+    private String tipoUsuario() {
+        Usuario u = new UsuarioController(this).buscarPorId(getIntent().getLongExtra("idUsuario", -1));
+        return u == null ? "" : u.getTipo();
+    }
 
     private SolicitacaoController solicitacaoController;
     private TextView tvItemSolicitante, tvItemResumoSolicitacao, tvItemStatusSolicitacao;
-    private Button btAprovar, btReprovar;
+    private Button btAprovar, btReprovar, btCancelar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.item_solicitacao);
-        String nome = getIntent().getStringExtra("nomeSolicitacao");
-        String disciplina = getIntent().getStringExtra("disciplinaSolicitacao");
-        String data = getIntent().getStringExtra("dataSolicitacao");
-        String status = getIntent().getStringExtra("statusSolicitacao");
         long idSolicitacao = getIntent().getLongExtra("idSolicitacao", -1);
+        Solicitacao solicitacao = null;
+        String nome = solicitacao == null ? "" : solicitacao.getNomeAluno();
+        String disciplina = solicitacao == null ? "" : solicitacao.getNomeDisciplina();
+        String data = solicitacao == null ? "" : solicitacao.getDataDesejada();
+        String status = solicitacao == null ? "" : solicitacao.getStatus();
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.itemSolicitacao), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
@@ -38,22 +45,36 @@ public class ItemSolicitacao extends AppCompatActivity {
         });
 
         solicitacaoController = new SolicitacaoController(this);
+        solicitacao = solicitacaoController.buscarPorId(idSolicitacao);
+        nome = solicitacao == null ? "" : solicitacao.getNomeAluno();
+        disciplina = solicitacao == null ? "" : solicitacao.getNomeDisciplina();
+        data = solicitacao == null ? "" : solicitacao.getDataDesejada();
+        status = solicitacao == null ? "" : solicitacao.getStatus();
         tvItemResumoSolicitacao = findViewById(R.id.tvItemResumoSolicitacao);
         tvItemSolicitante = findViewById(R.id.tvItemSolicitante);
         tvItemStatusSolicitacao = findViewById(R.id.tvItemStatusSolicitacao);
         btAprovar = findViewById(R.id.btAprovarSolicitacao);
         btReprovar = findViewById(R.id.btRecusarSolicitacao);
+        btCancelar = findViewById(R.id.btCancelarSolicitacao);
 
         tvItemSolicitante.setText("Nome: " + nome);
         tvItemResumoSolicitacao.setText("Disciplina: " + disciplina + ", " + "Data: " + data);
         tvItemStatusSolicitacao.setText("Status: " + status);
 
         // Só o professor decide, e só enquanto a solicitação está pendente.
-        boolean professor = Usuario.PROFESSOR.equals(Sessao.getTipo(this));
-        if (!professor || !Solicitacao.PENDENTE.equals(status)) {
-            btAprovar.setVisibility(View.GONE);
-            btReprovar.setVisibility(View.GONE);
-        }
+        boolean professor = Usuario.PROFESSOR.equals(tipoUsuario());
+        boolean pendente = Solicitacao.PENDENTE.equals(status);
+        btAprovar.setVisibility(professor && pendente ? View.VISIBLE : View.GONE);
+        btReprovar.setVisibility(professor && pendente ? View.VISIBLE : View.GONE);
+        btCancelar.setVisibility(!professor && pendente ? View.VISIBLE : View.GONE);
+        btCancelar.setOnClickListener(v -> {
+            if (solicitacaoController.cancelar(idSolicitacao)) {
+                Toast.makeText(this, "Solicitação cancelada.", Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, "Não foi possível cancelar esta solicitação.", Toast.LENGTH_SHORT).show();
+            }
+            finish();
+        });
 
         btAprovar.setOnClickListener(new View.OnClickListener() {
             @Override

@@ -11,20 +11,28 @@ import android.widget.Spinner;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+
 import com.example.trabalhofinalprog.model.Usuario;
+import com.example.trabalhofinalprog.controller.UsuarioController;
+
 import java.util.List;
 import java.util.ArrayList;
+
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.trabalhofinalprog.model.Disciplina;
-import com.example.trabalhofinalprog.util.Sessao;
+
 import com.example.trabalhofinalprog.model.Atendimento;
 import com.example.trabalhofinalprog.controller.AtendimentoController;
 
 
 public class MeusAtendimentos extends AppCompatActivity {
+    private String tipoUsuario() {
+        Usuario u = new UsuarioController(this).buscarPorId(getIntent().getLongExtra("idUsuario", -1));
+        return u == null ? "" : u.getTipo();
+    }
 
     private AtendimentoController atendimentoController;
     private Atendimento atendimento;
@@ -49,6 +57,20 @@ public class MeusAtendimentos extends AppCompatActivity {
 
         adapterListar = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<Atendimento>());
         listar.setAdapter(adapterListar);
+        ArrayAdapter<String> filtros = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
+                new String[]{"Todos", "AGENDADO", "REALIZADO", "FALTA", "CANCELADO", "ALTERACAO_SOLICITADA", "CANCELAMENTO_SOLICITADO"});
+        filtros.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        filtro.setAdapter(filtros);
+        filtro.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> p, View v, int pos, long id) {
+                carregarLista();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> p) {
+            }
+        });
 
         listar.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
@@ -59,7 +81,7 @@ public class MeusAtendimentos extends AppCompatActivity {
                 Intent intent = new Intent(MeusAtendimentos.this, DetalheAtendimento.class);
 
                 intent.putExtra("idAtendimento", atendimentoSelecionado.getId());
-
+                intent.putExtra("idUsuario", getIntent().getLongExtra("idUsuario", -1));
                 startActivity(intent);
             }
         });
@@ -68,10 +90,15 @@ public class MeusAtendimentos extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        long id = Sessao.getUsuarioId(this);
-        List<Atendimento> lista = Usuario.ALUNO.equals(Sessao.getTipo(this))
-                ? atendimentoController.listarPorAluno(id, null)
-                : atendimentoController.listarPorProfessor(id, null);
+        carregarLista();
+    }
+
+    private void carregarLista() {
+        long id = getIntent().getLongExtra("idUsuario", -1);
+        String status = filtro.getSelectedItemPosition() == 0 ? null : filtro.getSelectedItem().toString();
+        List<Atendimento> lista = Usuario.ALUNO.equals(tipoUsuario())
+                ? atendimentoController.listarPorAluno(id, status)
+                : atendimentoController.listarPorProfessor(id, status);
         adapterListar.clear();
         adapterListar.addAll(lista);
     }

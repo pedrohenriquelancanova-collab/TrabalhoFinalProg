@@ -1,59 +1,59 @@
 package com.example.trabalhofinalprog;
 
 import android.os.Bundle;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.EditText;
-import android.widget.ListView;
-import android.widget.Spinner;
+import android.widget.*;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
-import com.example.trabalhofinalprog.model.Atendimento;
-import com.example.trabalhofinalprog.controller.AtendimentoController;
-import com.example.trabalhofinalprog.model.Solicitacao;
 
-import java.security.SecurityPermission;
-import java.util.ArrayList;
+import com.example.trabalhofinalprog.controller.AtendimentoController;
+import com.example.trabalhofinalprog.model.Atendimento;
+
+import java.util.Arrays;
 
 public class RegistroAtendimento extends AppCompatActivity {
-
-    private Spinner spSituacaoAtendimento;
-    private EditText etConteudoTratado, etObservacoesAtendimento;
-    private ListView lvListaAlunos;
-    private Button btSalvar;
+    private Spinner situacao;
+    private EditText conteudo, observacoes;
+    private CheckBox presente;
+    private AtendimentoController controller;
     private Atendimento atendimento;
-    private AtendimentoController atendimentoController;
-    private ArrayAdapter<Atendimento> adapter;
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
         setContentView(R.layout.activity_registro_atendimento);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.RegistroAtendimento), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
-        atendimentoController = new AtendimentoController(this);
-        spSituacaoAtendimento = findViewById(R.id.spSituacaoAtendimento);
-        etConteudoTratado = findViewById(R.id.etConteudoTratado);
-        etObservacoesAtendimento = findViewById(R.id.etObservacoesAtendimento);
-        lvListaAlunos = findViewById(R.id.lvPresencaAlunos);
-        btSalvar = findViewById(R.id.btnSalvarRegistro);
-        long idSelecionado = getIntent().getLongExtra("idAtendimento", -1);
-        atendimento = atendimentoController.buscarPorId(idSelecionado);
-
-        adapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1, new ArrayList<Atendimento>());
-        lvListaAlunos.setAdapter(adapter);
-        carregarDados();
-
+        controller = new AtendimentoController(this);
+        situacao = findViewById(R.id.spSituacaoAtendimento);
+        conteudo = findViewById(R.id.etConteudoTratado);
+        observacoes = findViewById(R.id.etObservacoesAtendimento);
+        ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, Arrays.asList("REALIZADO", "FALTA"));
+        a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        situacao.setAdapter(a);
+        long id = getIntent().getLongExtra("idAtendimento", -1);
+        atendimento = controller.buscarPorId(id);
+        if (atendimento == null) {
+            Toast.makeText(this, "Atendimento não encontrado.", Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+        conteudo.setText(atendimento.getConteudoTratado());
+        observacoes.setText(atendimento.getObservacoes());
+        int checkId = getResources().getIdentifier("cbPresente", "id", getPackageName());
+        if (checkId != 0) {
+            presente = findViewById(checkId);
+            presente.setChecked(atendimento.isPresente());
+        }
+        findViewById(R.id.btnSalvarRegistro).setOnClickListener(v -> salvar());
     }
-    private void carregarDados(){
-        etConteudoTratado.setText(atendimento.getConteudoTratado());
-        etObservacoesAtendimento.setText(atendimento.getObservacoes());
+
+    private void salvar() {
+        String estado = situacao.getSelectedItem().toString();
+        boolean compareceu = presente == null || presente.isChecked();
+        if (!controller.registrarResultado(atendimento.getId(), estado, conteudo.getText().toString().trim(),
+                observacoes.getText().toString().trim(), compareceu)) {
+            Toast.makeText(this, "Não foi possível salvar o registro.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(this, "Atendimento registrado!", Toast.LENGTH_SHORT).show();
+        finish();
     }
 }

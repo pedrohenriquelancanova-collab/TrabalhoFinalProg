@@ -18,7 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.example.trabalhofinalprog.model.Disciplina;
 import com.example.trabalhofinalprog.model.Solicitacao;
 import com.example.trabalhofinalprog.controller.SolicitacaoController;
-import com.example.trabalhofinalprog.util.Sessao;
+
 import com.example.trabalhofinalprog.model.Usuario;
 import com.example.trabalhofinalprog.controller.UsuarioController;
 import com.example.trabalhofinalprog.controller.DisciplinaController;
@@ -293,7 +293,7 @@ public class SolicitacaoAtendimento extends AppCompatActivity {
         String tipoAtendimento = spAtendimento.getSelectedItem().toString();
 
         // Recuperar IDs
-        long idAluno = Sessao.getUsuarioId(this);
+        long idAluno = getIntent().getLongExtra("idUsuario", -1);
         long idProfessor = professor.getId();
         long idDisciplina = disciplina.getId();
 

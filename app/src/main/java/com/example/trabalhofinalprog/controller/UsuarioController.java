@@ -49,13 +49,20 @@ public class UsuarioController {
         return cadastrar(nome, email, matricula, matricula, Usuario.ALUNO);
     }
 
-    public Usuario autenticar(String email, String senha) {
-        SQLiteDatabase db = banco.getReadableDatabase();
-        try (Cursor c = db.rawQuery("SELECT " + COLUNAS + ", senha FROM usuario WHERE email = ?",
-                new String[]{email.trim().toLowerCase()})) {
-            if (c.moveToFirst() && senha.equals(c.getString(5))) {
-                return paraUsuario(c);
-            }
+    public Usuario autenticar(String identificador, String senha) {
+        String login = identificador == null ? "" : identificador.trim().toLowerCase();
+        String tipoEsperado = null;
+        if (login.endsWith("@aluno")) {
+            tipoEsperado = Usuario.ALUNO;
+        } else if (login.endsWith("@professor")) {
+            tipoEsperado = Usuario.PROFESSOR;
+        } else {
+            return null;
+        }
+        try (Cursor c = banco.getReadableDatabase().rawQuery(
+                "SELECT " + COLUNAS + ", senha FROM usuario WHERE email = ? AND tipo = ?",
+                new String[]{login, tipoEsperado})) {
+            if (c.moveToFirst() && senha.equals(c.getString(5))) return paraUsuario(c);
         }
         return null;
     }
@@ -79,11 +86,7 @@ public class UsuarioController {
     }
 
     public List<Usuario> listarAlunosSemFiltro() {
-        String sql = "SELECT " + COLUNAS +
-                " FROM usuario WHERE tipo = 'ALUNO' " +
-                "ORDER BY nome COLLATE NOCASE";
-
-        return consultar(sql, null);
+        return listarAlunos(null);
     }
 
     public List<Usuario> listarProfessores() {

@@ -14,15 +14,32 @@ public class Disciplina {
         this.idProfessor = idProfessor;
     }
 
-    public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
+    public long getId() {
+        return id;
+    }
 
-    public String getNome() { return nome; }
-    public void setNome(String nome) { this.nome = nome; }
+    public void setId(long id) {
+        this.id = id;
+    }
 
-    public long getIdProfessor() { return idProfessor; }
-    public void setIdProfessor(long idProfessor) { this.idProfessor = idProfessor; }
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+
+    public long getIdProfessor() {
+        return idProfessor;
+    }
+
+    public void setIdProfessor(long idProfessor) {
+        this.idProfessor = idProfessor;
+    }
 
     @Override
-    public String toString() { return nome; }
+    public String toString() {
+        return nome;
+    }
 }

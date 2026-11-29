@@ -2,7 +2,9 @@ package com.example.trabalhofinalprog.model;
 
 import androidx.annotation.NonNull;
 
-/** Pedido de atendimento feito por um aluno a um professor. */
+/**
+ * Pedido de atendimento feito por um aluno a um professor.
+ */
 public class Solicitacao {
 
     public static final String PENDENTE = "PENDENTE";
@@ -13,7 +15,8 @@ public class Solicitacao {
     public static final String PRESENCIAL = "PRESENCIAL";
     public static final String REMOTO = "REMOTO";
 
-    public Solicitacao(){}
+    public Solicitacao() {
+    }
 
     public Solicitacao(long idAluno, long idProfessor, long idDisciplina,
                        String tipoAtendimento, String dataDesejada,
@@ -51,50 +54,125 @@ public class Solicitacao {
     private String nomeProfessor;
     private String nomeDisciplina;
 
-    public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
+    public long getId() {
+        return id;
+    }
 
-    public long getIdAluno() { return idAluno; }
-    public void setIdAluno(long idAluno) { this.idAluno = idAluno; }
+    public void setId(long id) {
+        this.id = id;
+    }
 
-    public long getIdProfessor() { return idProfessor; }
-    public void setIdProfessor(long idProfessor) { this.idProfessor = idProfessor; }
+    public long getIdAluno() {
+        return idAluno;
+    }
 
-    public long getIdDisciplina() { return idDisciplina; }
-    public void setIdDisciplina(long idDisciplina) { this.idDisciplina = idDisciplina; }
+    public void setIdAluno(long idAluno) {
+        this.idAluno = idAluno;
+    }
 
-    public String getTipoAtendimento() { return tipoAtendimento; }
-    public void setTipoAtendimento(String tipoAtendimento) { this.tipoAtendimento = tipoAtendimento; }
+    public long getIdProfessor() {
+        return idProfessor;
+    }
 
-    public String getDataDesejada() { return dataDesejada; }
-    public void setDataDesejada(String dataDesejada) { this.dataDesejada = dataDesejada; }
+    public void setIdProfessor(long idProfessor) {
+        this.idProfessor = idProfessor;
+    }
 
-    public String getHoraInicio() { return horaInicio; }
-    public void setHoraInicio(String horaInicio) { this.horaInicio = horaInicio; }
+    public long getIdDisciplina() {
+        return idDisciplina;
+    }
 
-    public String getHoraFim() { return horaFim; }
-    public void setHoraFim(String horaFim) { this.horaFim = horaFim; }
+    public void setIdDisciplina(long idDisciplina) {
+        this.idDisciplina = idDisciplina;
+    }
 
-    public String getModalidade() { return modalidade; }
-    public void setModalidade(String modalidade) { this.modalidade = modalidade; }
+    public String getTipoAtendimento() {
+        return tipoAtendimento;
+    }
 
-    public String getDescricao() { return descricao; }
-    public void setDescricao(String descricao) { this.descricao = descricao; }
+    public void setTipoAtendimento(String tipoAtendimento) {
+        this.tipoAtendimento = tipoAtendimento;
+    }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public String getDataDesejada() {
+        return dataDesejada;
+    }
 
-    public String getCriadoEm() { return criadoEm; }
-    public void setCriadoEm(String criadoEm) { this.criadoEm = criadoEm; }
+    public void setDataDesejada(String dataDesejada) {
+        this.dataDesejada = dataDesejada;
+    }
 
-    public String getNomeAluno() { return nomeAluno; }
-    public void setNomeAluno(String nomeAluno) { this.nomeAluno = nomeAluno; }
+    public String getHoraInicio() {
+        return horaInicio;
+    }
 
-    public String getNomeProfessor() { return nomeProfessor; }
-    public void setNomeProfessor(String nomeProfessor) { this.nomeProfessor = nomeProfessor; }
+    public void setHoraInicio(String horaInicio) {
+        this.horaInicio = horaInicio;
+    }
 
-    public String getNomeDisciplina() { return nomeDisciplina; }
-    public void setNomeDisciplina(String nomeDisciplina) { this.nomeDisciplina = nomeDisciplina; }
+    public String getHoraFim() {
+        return horaFim;
+    }
+
+    public void setHoraFim(String horaFim) {
+        this.horaFim = horaFim;
+    }
+
+    public String getModalidade() {
+        return modalidade;
+    }
+
+    public void setModalidade(String modalidade) {
+        this.modalidade = modalidade;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getCriadoEm() {
+        return criadoEm;
+    }
+
+    public void setCriadoEm(String criadoEm) {
+        this.criadoEm = criadoEm;
+    }
+
+    public String getNomeAluno() {
+        return nomeAluno;
+    }
+
+    public void setNomeAluno(String nomeAluno) {
+        this.nomeAluno = nomeAluno;
+    }
+
+    public String getNomeProfessor() {
+        return nomeProfessor;
+    }
+
+    public void setNomeProfessor(String nomeProfessor) {
+        this.nomeProfessor = nomeProfessor;
+    }
+
+    public String getNomeDisciplina() {
+        return nomeDisciplina;
+    }
+
+    public void setNomeDisciplina(String nomeDisciplina) {
+        this.nomeDisciplina = nomeDisciplina;
+    }
 
     @NonNull
     @Override
@@ -104,9 +182,9 @@ public class Solicitacao {
                 "Nome da Disciplina: " + nomeDisciplina + "\n" +
                 "Tipo de Atendimento: " + tipoAtendimento + "\n" +
                 "Data desejada: " + dataDesejada + "\n" +
-                "Horario inicio: " + horaInicio +"\n" +
+                "Horario inicio: " + horaInicio + "\n" +
                 "Horario fim: " + horaFim + "\n" +
-                "Modalidade: " + modalidade +"\n" +
+                "Modalidade: " + modalidade + "\n" +
                 "Descrição: " + descricao + "\n" +
                 "Status: " + status;
     }

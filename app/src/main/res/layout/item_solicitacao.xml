@@ -24,4 +24,11 @@
         android:layout_marginTop="22dp"
         android:text="RECUSAR"
         android:textAllCaps="false"/>
+    <Button
+        android:id="@+id/btCancelarSolicitacao"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="CANCELAR SOLICITAÇÃO"
+        android:textAllCaps="false" />
 </LinearLayout>

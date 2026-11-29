@@ -14,9 +14,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
 import com.example.trabalhofinalprog.controller.DisciplinaController;
-import com.example.trabalhofinalprog.util.Sessao;
-import  com.example.trabalhofinalprog.model.Disciplina;
+
+import com.example.trabalhofinalprog.model.Disciplina;
 
 public class Disciplinas extends AppCompatActivity {
 
@@ -41,7 +42,7 @@ public class Disciplinas extends AppCompatActivity {
         btSalvar = findViewById(R.id.btnSalvarDisciplina);
         listaDisciplinas = findViewById(R.id.lvDisciplinas);
         disciplinaController = new DisciplinaController(this);
-        long id = Sessao.getUsuarioId(this);
+        long id = getIntent().getLongExtra("idUsuario", -1);
 
         adapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_list_item_1,
@@ -59,10 +60,11 @@ public class Disciplinas extends AppCompatActivity {
         });
 
     }
-    private void salvarDisciplina(){
+
+    private void salvarDisciplina() {
         String nome = nomeDisciplina.getText().toString();
-        long id = Sessao.getUsuarioId(this);
-        if(TextUtils.isEmpty(nome)){
+        long id = getIntent().getLongExtra("idUsuario", -1);
+        if (TextUtils.isEmpty(nome)) {
             Toast.makeText(getApplicationContext(), "Preencha todos os campos!!!", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -76,6 +78,7 @@ public class Disciplinas extends AppCompatActivity {
         nomeDisciplina.setText("");
         adapter.clear();
         adapter.addAll(disciplinaController.listarPorProfessor(id));
+        this.recreate();
     }
 
 }

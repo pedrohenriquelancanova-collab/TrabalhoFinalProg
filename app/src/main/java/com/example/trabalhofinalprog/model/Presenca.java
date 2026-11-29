@@ -1,6 +1,8 @@
 package com.example.trabalhofinalprog.model;
 
-/** Presença de um aluno em um atendimento. */
+/**
+ * Presença de um aluno em um atendimento.
+ */
 public class Presenca {
 
     private long idAtendimento;
@@ -17,18 +19,40 @@ public class Presenca {
         this.presente = presente;
     }
 
-    public long getIdAtendimento() { return idAtendimento; }
-    public void setIdAtendimento(long idAtendimento) { this.idAtendimento = idAtendimento; }
+    public long getIdAtendimento() {
+        return idAtendimento;
+    }
 
-    public long getIdAluno() { return idAluno; }
-    public void setIdAluno(long idAluno) { this.idAluno = idAluno; }
+    public void setIdAtendimento(long idAtendimento) {
+        this.idAtendimento = idAtendimento;
+    }
 
-    public boolean isPresente() { return presente; }
-    public void setPresente(boolean presente) { this.presente = presente; }
+    public long getIdAluno() {
+        return idAluno;
+    }
 
-    public String getNomeAluno() { return nomeAluno; }
-    public void setNomeAluno(String nomeAluno) { this.nomeAluno = nomeAluno; }
+    public void setIdAluno(long idAluno) {
+        this.idAluno = idAluno;
+    }
+
+    public boolean isPresente() {
+        return presente;
+    }
+
+    public void setPresente(boolean presente) {
+        this.presente = presente;
+    }
+
+    public String getNomeAluno() {
+        return nomeAluno;
+    }
+
+    public void setNomeAluno(String nomeAluno) {
+        this.nomeAluno = nomeAluno;
+    }
 
     @Override
-    public String toString() { return nomeAluno; }
+    public String toString() {
+        return nomeAluno;
+    }
 }

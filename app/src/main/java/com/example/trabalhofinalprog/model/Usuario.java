@@ -1,6 +1,8 @@
 package com.example.trabalhofinalprog.model;
 
-/** Aluno ou professor. A senha (hash) fica só no banco e nunca é carregada no modelo. */
+/**
+ * Aluno ou professor. A senha (hash) fica só no banco e nunca é carregada no modelo.
+ */
 public class Usuario {
 
     public static final String ALUNO = "ALUNO";
@@ -22,25 +24,57 @@ public class Usuario {
         this.tipo = tipo;
     }
 
-    public long getId() { return id; }
-    public void setId(long id) { this.id = id; }
+    public long getId() {
+        return id;
+    }
 
-    public String getNome() { return nome; }
-    public void setNome(String nome) { this.nome = nome; }
+    public void setId(long id) {
+        this.id = id;
+    }
 
-    public String getEmail() { return email; }
-    public void setEmail(String email) { this.email = email; }
+    public String getNome() {
+        return nome;
+    }
 
-    public String getMatricula() { return matricula; }
-    public void setMatricula(String matricula) { this.matricula = matricula; }
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
 
-    public String getTipo() { return tipo; }
-    public void setTipo(String tipo) { this.tipo = tipo; }
+    public String getEmail() {
+        return email;
+    }
 
-    public boolean isProfessor() { return PROFESSOR.equals(tipo); }
-    public boolean isAluno() { return ALUNO.equals(tipo); }
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-    /** Texto usado em ListView/Spinner. */
+    public String getMatricula() {
+        return matricula;
+    }
+
+    public void setMatricula(String matricula) {
+        this.matricula = matricula;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
+
+    public boolean isProfessor() {
+        return PROFESSOR.equals(tipo);
+    }
+
+    public boolean isAluno() {
+        return ALUNO.equals(tipo);
+    }
+
+    /**
+     * Texto usado em ListView/Spinner.
+     */
     @Override
     public String toString() {
         return isAluno() && matricula != null && !matricula.isEmpty()

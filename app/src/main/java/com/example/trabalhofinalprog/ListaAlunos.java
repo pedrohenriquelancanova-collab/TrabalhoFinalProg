@@ -15,9 +15,10 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
 import com.example.trabalhofinalprog.controller.UsuarioController;
 import com.example.trabalhofinalprog.model.Disciplina;
-import com.example.trabalhofinalprog.util.Sessao;
+
 import com.example.trabalhofinalprog.model.Usuario;
 
 public class ListaAlunos extends AppCompatActivity {
@@ -42,7 +43,7 @@ public class ListaAlunos extends AppCompatActivity {
         usuarioController = new UsuarioController(this);
         cadastrarAluno = findViewById(R.id.btnNovoAluno);
         lvAlunos = findViewById(R.id.lvAlunos);
-        long id = Sessao.getUsuarioId(this);
+        long id = getIntent().getLongExtra("idUsuario", -1);
 
         adapter = new ArrayAdapter<>(
                 this, android.R.layout.simple_list_item_1,
@@ -55,6 +56,8 @@ public class ListaAlunos extends AppCompatActivity {
             @Override
             public void onClick(View v) {
                 Intent intent = new Intent(ListaAlunos.this, CadastroActivity.class);
+                intent.putExtra("idUsuario", getIntent().getLongExtra("idUsuario", -1));
+                intent.putExtra("tipoUsuario", getIntent().getStringExtra("tipoUsuario"));
                 startActivity(intent);
             }
         });

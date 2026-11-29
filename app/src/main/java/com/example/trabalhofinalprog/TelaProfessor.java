@@ -15,9 +15,19 @@ import androidx.core.view.WindowInsetsCompat;
 import com.example.trabalhofinalprog.controller.AtendimentoController;
 import com.example.trabalhofinalprog.controller.SolicitacaoController;
 import com.example.trabalhofinalprog.model.Usuario;
-import com.example.trabalhofinalprog.util.Sessao;
+import com.example.trabalhofinalprog.controller.UsuarioController;
 
 public class TelaProfessor extends AppCompatActivity {
+    private long idUsuario() {
+        return getIntent().getLongExtra("idUsuario", -1);
+    }
+
+    private void abrir(Class<?> tela) {
+        Intent i = new Intent(this, tela);
+        i.putExtra("idUsuario", idUsuario());
+        startActivity(i);
+    }
+
     TextView texto;
     TextView tvQuantPendente;
     TextView tvQuantRealizados;
@@ -30,13 +40,11 @@ public class TelaProfessor extends AppCompatActivity {
     private Usuario usuario;
 
 
-
-
     // Atualiza os contadores toda vez que a tela volta ao primeiro plano.
     @Override
     protected void onResume() {
         super.onResume();
-        long id = Sessao.getUsuarioId(this);
+        long id = idUsuario();
         tvQuantHoje.setText(String.valueOf(atendimentoController.contarHoje(id)));
         // "Solicitações" = pedidos de alunos ainda pendentes de resposta
         tvQuantPendente.setText(String.valueOf(solicitacaoController.contarPendentes(id)));
@@ -68,48 +76,42 @@ public class TelaProfessor extends AppCompatActivity {
         atendimentoController = new AtendimentoController(this);
         solicitacaoController = new SolicitacaoController(this);
 
-        long id = Sessao.getUsuarioId(this);
-        String nome = Sessao.getNome(this);
-
-        texto.setText(nome);
+        long id = idUsuario();
+        Usuario u = new UsuarioController(this).buscarPorId(id);
+        texto.setText(u == null ? "Professor" : u.getNome());
 
         btAdicionarDisciplina.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(TelaProfessor.this, Disciplinas.class);
-                startActivity(intent);
+                abrir(Disciplinas.class);
             }
         });
 
         btGerenciar.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(TelaProfessor.this, ListaAlunos.class);
-                startActivity(intent);
+                abrir(ListaAlunos.class);
             }
         });
 
         btDisponibilidade.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(TelaProfessor.this, Disbonibilidade.class);
-                startActivity(intent);
+                abrir(Disbonibilidade.class);
             }
         });
 
         btSolicitacoes.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(TelaProfessor.this, Solicitacoes.class);
-                startActivity(intent);
+                abrir(Solicitacoes.class);
             }
         });
 
         btAgenda.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent = new Intent(TelaProfessor.this, MeusAtendimentos.class);
-                startActivity(intent);
+                abrir(MeusAtendimentos.class);
             }
         });
     }

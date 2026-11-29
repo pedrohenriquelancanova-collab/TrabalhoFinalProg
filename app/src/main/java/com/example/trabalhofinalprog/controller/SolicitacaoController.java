@@ -39,7 +39,8 @@ public class SolicitacaoController {
         ContentValues v = new ContentValues();
         v.put("id_aluno", s.getIdAluno());
         v.put("id_professor", s.getIdProfessor());
-        if (s.getIdDisciplina() > 0) v.put("id_disciplina", s.getIdDisciplina()); else v.putNull("id_disciplina");
+        if (s.getIdDisciplina() > 0) v.put("id_disciplina", s.getIdDisciplina());
+        else v.putNull("id_disciplina");
         v.put("tipo_atendimento", s.getTipoAtendimento());
         v.put("data_desejada", s.getDataDesejada());
         v.put("hora_inicio", s.getHoraInicio());
@@ -67,7 +68,6 @@ public class SolicitacaoController {
     public List<Solicitacao> listarPorProfessorSemFiltro(long idProfessor) {
         return listar("s.id_professor = ?", idProfessor, null);
     }
-
 
 
     public int contarPendentes(long idProfessor) {
@@ -102,6 +102,7 @@ public class SolicitacaoController {
             ContentValues a = new ContentValues();
             a.put("id_solicitacao", s.getId());
             a.put("id_professor", s.getIdProfessor());
+            a.put("id_aluno", s.getIdAluno());
             if (s.getIdDisciplina() > 0) a.put("id_disciplina", s.getIdDisciplina());
             a.put("tipo_atendimento", s.getTipoAtendimento());
             a.put("data", s.getDataDesejada());
@@ -111,12 +112,6 @@ public class SolicitacaoController {
             a.put("descricao", s.getDescricao());
             a.put("status", Atendimento.AGENDADO);
             long idAtendimento = db.insertOrThrow("atendimento", null, a);
-
-            ContentValues p = new ContentValues();
-            p.put("id_atendimento", idAtendimento);
-            p.put("id_aluno", s.getIdAluno());
-            p.put("presente", 0);
-            db.insertOrThrow("presenca", null, p);
 
 
             ContentValues cancelada = new ContentValues();
