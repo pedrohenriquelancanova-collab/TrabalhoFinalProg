@@ -13,40 +13,51 @@ import com.example.trabalhofinalprog.controller.UsuarioController;
 import com.example.trabalhofinalprog.model.Usuario;
 
 public class LoginActivity extends AppCompatActivity {
-    private EditText textoEmail, textoSenha;
-    private UsuarioController controller;
+    private EditText campoUsuario;
+    private EditText campoSenha;
+    private UsuarioController controladorUsuario;
 
     @Override
-    protected void onCreate(Bundle b) {
-        super.onCreate(b);
+    protected void onCreate(Bundle estadoSalvo) {
+        super.onCreate(estadoSalvo);
         setContentView(R.layout.activity_login);
-        controller = new UsuarioController(this);
-        textoEmail = findViewById(R.id.etEmail);
-        textoSenha = findViewById(R.id.etSenha);
-        Button entrar = findViewById(R.id.btnEntrar);
-        Button cadastro = findViewById(R.id.btCadastro);
-        cadastro.setOnClickListener(v -> startActivity(new Intent(this, CadastroActivity.class)));
-        entrar.setOnClickListener(v -> realizarLogin());
-        textoEmail.setHint("Usuário@aluno ou Usuário@professor");
+
+        controladorUsuario = new UsuarioController(this);
+        campoUsuario = findViewById(R.id.etEmail);
+        campoSenha = findViewById(R.id.etSenha);
+
+        Button botaoEntrar = findViewById(R.id.btnEntrar);
+        Button botaoCadastro = findViewById(R.id.btCadastro);
+
+        botaoCadastro.setOnClickListener(visualizacao -> {
+            Intent telaCadastro = new Intent(this, CadastroActivity.class);
+            telaCadastro.putExtra("tipoCadastro", Usuario.PROFESSOR);
+            startActivity(telaCadastro);
+        });
+
+        botaoEntrar.setOnClickListener(visualizacao -> realizarLogin());
     }
 
     private void realizarLogin() {
-        String identificador = textoEmail.getText().toString().trim();
-        String senha = textoSenha.getText().toString();
-        if (TextUtils.isEmpty(identificador) || TextUtils.isEmpty(senha)) {
-            Toast.makeText(this, "Preencha todos os campos!", Toast.LENGTH_SHORT).show();
+        String emailInformado = campoUsuario.getText().toString().trim();
+        String senhaInformada = campoSenha.getText().toString();
+
+        if (TextUtils.isEmpty(emailInformado) || TextUtils.isEmpty(senhaInformada)) {
+            Toast.makeText(this, "Preencha o usuário e a senha!", Toast.LENGTH_SHORT).show();
             return;
         }
-        Usuario u = controller.autenticar(identificador, senha);
-        if (u == null) {
-            Toast.makeText(this, "Usuário, perfil ou senha inválidos!", Toast.LENGTH_SHORT).show();
+
+        Usuario usuarioAutenticado = controladorUsuario.autenticar(emailInformado, senhaInformada);
+        if (usuarioAutenticado == null) {
+            Toast.makeText(this, "Usuário ou senha inválidos!", Toast.LENGTH_SHORT).show();
             return;
         }
-        Intent i = new Intent(this, u.isProfessor() ? TelaProfessor.class : TelaAluno.class);
-        i.putExtra("idUsuario", u.getId());
-        i.putExtra("nomeUsuario", u.getNome());
-        i.putExtra("tipoUsuario", u.getTipo());
-        startActivity(i);
+
+        Intent telaProfessor = new Intent(this, TelaProfessor.class);
+        telaProfessor.putExtra("idUsuario", usuarioAutenticado.getId());
+        telaProfessor.putExtra("nomeUsuario", usuarioAutenticado.getNome());
+        telaProfessor.putExtra("tipoUsuario", usuarioAutenticado.getTipo());
+        startActivity(telaProfessor);
         finish();
     }
 }

@@ -1,83 +1,86 @@
 package com.example.trabalhofinalprog.model;
 
-/**
- * Aluno ou professor. A senha (hash) fica só no banco e nunca é carregada no modelo.
- */
 public class Usuario {
-
     public static final String ALUNO = "ALUNO";
     public static final String PROFESSOR = "PROFESSOR";
 
-    private long id;
-    private String nome;
-    private String email;
-    private String matricula;
-    private String tipo;
+    private long identificador;
+    private String nomeCompleto;
+    private String enderecoEmail;
+    private String numeroMatricula;
+    private String senhaAcesso;
+    private String tipoUsuario;
 
     public Usuario() {
     }
 
-    public Usuario(String nome, String email, String matricula, String tipo) {
-        this.nome = nome;
-        this.email = email;
-        this.matricula = matricula;
-        this.tipo = tipo;
+    public Usuario(String nomeCompleto, String enderecoEmail, String numeroMatricula, String tipoUsuario) {
+        this.nomeCompleto = nomeCompleto;
+        this.enderecoEmail = enderecoEmail;
+        this.numeroMatricula = numeroMatricula;
+        this.tipoUsuario = tipoUsuario;
     }
 
     public long getId() {
-        return id;
+        return identificador;
     }
 
-    public void setId(long id) {
-        this.id = id;
+    public void setId(long identificador) {
+        this.identificador = identificador;
     }
 
     public String getNome() {
-        return nome;
+        return nomeCompleto;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
+    public void setNome(String nomeCompleto) {
+        this.nomeCompleto = nomeCompleto;
     }
 
     public String getEmail() {
-        return email;
+        return enderecoEmail;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
+    public void setEmail(String enderecoEmail) {
+        this.enderecoEmail = enderecoEmail;
     }
 
     public String getMatricula() {
-        return matricula;
+        return numeroMatricula;
     }
 
-    public void setMatricula(String matricula) {
-        this.matricula = matricula;
+    public void setMatricula(String numeroMatricula) {
+        this.numeroMatricula = numeroMatricula;
+    }
+
+    public String getSenha() {
+        return senhaAcesso;
+    }
+
+    public void setSenha(String senhaAcesso) {
+        this.senhaAcesso = senhaAcesso;
     }
 
     public String getTipo() {
-        return tipo;
+        return tipoUsuario;
     }
 
-    public void setTipo(String tipo) {
-        this.tipo = tipo;
+    public void setTipo(String tipoUsuario) {
+        this.tipoUsuario = tipoUsuario;
     }
 
     public boolean isProfessor() {
-        return PROFESSOR.equals(tipo);
+        return PROFESSOR.equals(tipoUsuario);
     }
 
     public boolean isAluno() {
-        return ALUNO.equals(tipo);
+        return ALUNO.equals(tipoUsuario);
     }
 
-    /**
-     * Texto usado em ListView/Spinner.
-     */
     @Override
     public String toString() {
-        return isAluno() && matricula != null && !matricula.isEmpty()
-                ? nome + " (" + matricula + ")" : nome;
+        return isAluno() && numeroMatricula != null && !numeroMatricula.isEmpty()
+                ? nomeCompleto + " (" + numeroMatricula + ")"
+                : nomeCompleto;
     }
 }

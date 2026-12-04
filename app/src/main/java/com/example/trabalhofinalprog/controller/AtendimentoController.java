@@ -3,181 +3,125 @@ package com.example.trabalhofinalprog.controller;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
-import android.database.sqlite.SQLiteDatabase;
 
 import com.example.trabalhofinalprog.database.ConectaDB;
 import com.example.trabalhofinalprog.model.Atendimento;
-import com.example.trabalhofinalprog.model.Presenca;
 
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AtendimentoController {
-    private static final String SELECT = "SELECT t.id_atendimento,t.id_solicitacao,t.id_professor,t.id_aluno," +
-            "t.id_disciplina,t.tipo_atendimento,t.data,t.hora_inicio,t.hora_fim,t.modalidade,t.descricao," +
-            "t.status,t.conteudo_tratado,t.observacoes,t.presente,p.nome,d.nome " +
-            "FROM atendimento t JOIN usuario p ON p.id_usuario=t.id_professor " +
-            "JOIN usuario a ON a.id_usuario=t.id_aluno LEFT JOIN disciplina d ON d.id_disciplina=t.id_disciplina ";
-    private final ConectaDB banco;
+    private final ConectaDB bancoDeDados;
 
-    public AtendimentoController(Context c) {
-        banco = ConectaDB.getInstance(c);
+    public AtendimentoController(Context contextoAplicacao) {
+        bancoDeDados = ConectaDB.getInstance(contextoAplicacao);
     }
 
-    public Atendimento buscarPorId(long id) {
-        List<Atendimento> l = consultar(SELECT + "WHERE t.id_atendimento=?", new String[]{String.valueOf(id)});
-        return l.isEmpty() ? null : l.get(0);
+    public long salvar(Atendimento atendimento) {
+        ContentValues valoresRegistro = criarValores(atendimento);
+        if (atendimento.getId() > 0) {
+            int quantidadeAtualizada = bancoDeDados.getWritableDatabase().update(
+                    "atendimento", valoresRegistro, "id_atendimento=? AND id_professor=?",
+                    new String[]{String.valueOf(atendimento.getId()), String.valueOf(atendimento.getIdProfessor())});
+            return quantidadeAtualizada > 0 ? atendimento.getId() : -1;
+        }
+        return bancoDeDados.getWritableDatabase().insert("atendimento", null, valoresRegistro);
     }
 
-    public List<Atendimento> listarPorProfessor(long id, String status) {
-        return listar("t.id_professor=?", id, status);
+    public boolean excluir(long identificadorAtendimento, long identificadorProfessor) {
+        return bancoDeDados.getWritableDatabase().delete("atendimento",
+                "id_atendimento=? AND id_professor=?",
+                new String[]{String.valueOf(identificadorAtendimento), String.valueOf(identificadorProfessor)}) > 0;
     }
 
-    public List<Atendimento> listarPorAluno(long id, String status) {
-        return listar("t.id_aluno=?", id, status);
+    public Atendimento buscarPorId(long identificadorAtendimento, long identificadorProfessor) {
+        List<Atendimento> atendimentos = consultar(
+                "WHERE a.id_atendimento=? AND a.id_professor=?",
+                new String[]{String.valueOf(identificadorAtendimento), String.valueOf(identificadorProfessor)});
+        return atendimentos.isEmpty() ? null : atendimentos.get(0);
     }
 
-    public List<Atendimento> proximosDoAluno(long id, int limite) {
-        return consultar(SELECT + "WHERE t.id_aluno=? AND t.status='AGENDADO' AND t.data>=? " +
-                "ORDER BY t.data,t.hora_inicio LIMIT ?", new String[]{String.valueOf(id), hoje(), String.valueOf(Math.max(1, limite))});
+    public List<Atendimento> listar(long identificadorProfessor, String statusAtendimento) {
+        String sql = "WHERE a.id_professor=?";
+        List<String> parametrosConsulta = new ArrayList<>();
+        parametrosConsulta.add(String.valueOf(identificadorProfessor));
+        if (statusAtendimento != null && !statusAtendimento.isEmpty()) {
+            sql += " AND a.status=?";
+            parametrosConsulta.add(statusAtendimento);
+        }
+        return consultar(sql + " ORDER BY a.data,a.hora_inicio", parametrosConsulta.toArray(new String[0]));
     }
 
-    public boolean solicitarAlteracao(long id) {
-        return mudarStatus(id, Atendimento.ALTERACAO_SOLICITADA, Atendimento.AGENDADO);
+    public int contar(long identificadorProfessor, String statusAtendimento) {
+        String sql = "SELECT COUNT(*) FROM atendimento WHERE id_professor=?";
+        List<String> parametrosConsulta = new ArrayList<>();
+        parametrosConsulta.add(String.valueOf(identificadorProfessor));
+        if (statusAtendimento != null) {
+            sql += " AND status=?";
+            parametrosConsulta.add(statusAtendimento);
+        }
+        try (Cursor cursorResultado = bancoDeDados.getReadableDatabase().rawQuery(
+                sql, parametrosConsulta.toArray(new String[0]))) {
+            return cursorResultado.moveToFirst() ? cursorResultado.getInt(0) : 0;
+        }
     }
 
-    public boolean solicitarCancelamento(long id) {
-        return mudarStatus(id, Atendimento.CANCELAMENTO_SOLICITADO, Atendimento.AGENDADO);
+    public boolean registrarResultado(long identificadorAtendimento, long identificadorProfessor,
+                                      String statusAtendimento, String conteudoTratado, String observacoesAtendimento, boolean alunoPresente) {
+        ContentValues valoresRegistro = new ContentValues();
+        valoresRegistro.put("status", statusAtendimento);
+        valoresRegistro.put("conteudo_tratado", conteudoTratado);
+        valoresRegistro.put("observacoes", observacoesAtendimento);
+        valoresRegistro.put("presente", alunoPresente ? 1 : 0);
+        return bancoDeDados.getWritableDatabase().update("atendimento", valoresRegistro,
+                "id_atendimento=? AND id_professor=?",
+                new String[]{String.valueOf(identificadorAtendimento), String.valueOf(identificadorProfessor)}) > 0;
     }
 
-    public boolean cancelar(long id) {
-        return mudarStatus(id, Atendimento.CANCELADO, Atendimento.AGENDADO, Atendimento.ALTERACAO_SOLICITADA, Atendimento.CANCELAMENTO_SOLICITADO);
+    private ContentValues criarValores(Atendimento atendimento) {
+        ContentValues valoresRegistro = new ContentValues();
+        valoresRegistro.put("id_professor", atendimento.getIdProfessor());
+        valoresRegistro.put("id_aluno", atendimento.getIdAluno());
+        valoresRegistro.put("disciplina", atendimento.getDisciplina());
+        valoresRegistro.put("data", atendimento.getData());
+        valoresRegistro.put("hora_inicio", atendimento.getHoraInicio());
+        valoresRegistro.put("hora_fim", atendimento.getHoraFim());
+        valoresRegistro.put("modalidade", atendimento.getModalidade());
+        valoresRegistro.put("descricao", atendimento.getDescricao());
+        valoresRegistro.put("status", atendimento.getStatus() == null ? Atendimento.AGENDADO : atendimento.getStatus());
+        valoresRegistro.put("conteudo_tratado", atendimento.getConteudoTratado());
+        valoresRegistro.put("observacoes", atendimento.getObservacoes());
+        valoresRegistro.put("presente", atendimento.isPresente() ? 1 : 0);
+        return valoresRegistro;
     }
 
-    public boolean reagendar(long id, String data, String inicio, String fim) {
-        if (!dataValida(data) || !DisponibilidadeController.horarioValido(inicio) ||
-                (fim != null && (!DisponibilidadeController.horarioValido(fim) || fim.compareTo(inicio) <= 0)))
-            return false;
-        Atendimento a = buscarPorId(id);
-        if (a == null || conflito(a.getIdProfessor(), data, inicio, fim, id)) return false;
-        ContentValues v = new ContentValues();
-        v.put("data", data);
-        v.put("hora_inicio", inicio);
-        v.put("hora_fim", fim);
-        v.put("status", Atendimento.AGENDADO);
-        return banco.getWritableDatabase().update("atendimento", v, "id_atendimento=? AND status IN ('AGENDADO','ALTERACAO_SOLICITADA','CANCELAMENTO_SOLICITADO')", new String[]{String.valueOf(id)}) > 0;
-    }
+    private List<Atendimento> consultar(String condicaoSql, String[] parametrosConsulta) {
+        List<Atendimento> atendimentos = new ArrayList<>();
+        String sql = "SELECT a.id_atendimento,a.id_professor,a.id_aluno,u.nome,a.disciplina,"
+                + "a.data,a.hora_inicio,a.hora_fim,a.modalidade,a.descricao,a.status,"
+                + "a.conteudo_tratado,a.observacoes,a.presente FROM atendimento a "
+                + "JOIN usuario u ON u.id_usuario=a.id_aluno " + condicaoSql;
 
-    public List<Presenca> listarPresencas(long idAtendimento) {
-        List<Presenca> l = new ArrayList<>();
-        try (Cursor c = banco.getReadableDatabase().rawQuery("SELECT id_atendimento,id_aluno,presente,nome FROM atendimento a JOIN usuario u ON u.id_usuario=a.id_aluno WHERE id_atendimento=?", new String[]{String.valueOf(idAtendimento)})) {
-            if (c.moveToFirst()) {
-                Presenca p = new Presenca(c.getLong(0), c.getLong(1), c.getInt(2) == 1);
-                p.setNomeAluno(c.getString(3));
-                l.add(p);
+        try (Cursor cursorResultado = bancoDeDados.getReadableDatabase().rawQuery(sql, parametrosConsulta)) {
+            while (cursorResultado.moveToNext()) {
+                Atendimento atendimento = new Atendimento();
+                atendimento.setId(cursorResultado.getLong(0));
+                atendimento.setIdProfessor(cursorResultado.getLong(1));
+                atendimento.setIdAluno(cursorResultado.getLong(2));
+                atendimento.setNomeAluno(cursorResultado.getString(3));
+                atendimento.setDisciplina(cursorResultado.getString(4));
+                atendimento.setData(cursorResultado.getString(5));
+                atendimento.setHoraInicio(cursorResultado.getString(6));
+                atendimento.setHoraFim(cursorResultado.getString(7));
+                atendimento.setModalidade(cursorResultado.getString(8));
+                atendimento.setDescricao(cursorResultado.getString(9));
+                atendimento.setStatus(cursorResultado.getString(10));
+                atendimento.setConteudoTratado(cursorResultado.getString(11));
+                atendimento.setObservacoes(cursorResultado.getString(12));
+                atendimento.setPresente(cursorResultado.getInt(13) == 1);
+                atendimentos.add(atendimento);
             }
         }
-        return l;
-    }
-
-    public boolean registrarResultado(long id, String situacao, String conteudo, String obs, List<Presenca> presencas) {
-        if (!Arrays.asList(Atendimento.REALIZADO, Atendimento.FALTA, Atendimento.CANCELADO).contains(situacao))
-            return false;
-        ContentValues v = new ContentValues();
-        v.put("status", situacao);
-        v.put("conteudo_tratado", conteudo);
-        v.put("observacoes", obs);
-        if (presencas != null && !presencas.isEmpty())
-            v.put("presente", presencas.get(0).isPresente() ? 1 : 0);
-        return banco.getWritableDatabase().update("atendimento", v, "id_atendimento=?", new String[]{String.valueOf(id)}) > 0;
-    }
-
-    public boolean registrarResultado(long id, String situacao, String conteudo, String obs, boolean presente) {
-        ContentValues v = new ContentValues();
-        v.put("status", situacao);
-        v.put("conteudo_tratado", conteudo);
-        v.put("observacoes", obs);
-        v.put("presente", presente ? 1 : 0);
-        return banco.getWritableDatabase().update("atendimento", v, "id_atendimento=?", new String[]{String.valueOf(id)}) > 0;
-    }
-
-    public int contarHoje(long id) {
-        return contar("SELECT COUNT(*) FROM atendimento WHERE id_professor=? AND data=? AND status<>'CANCELADO'", String.valueOf(id), hoje());
-    }
-
-    public int contarPorStatus(long id, String status) {
-        return contar("SELECT COUNT(*) FROM atendimento WHERE id_professor=? AND status=?", String.valueOf(id), status);
-    }
-
-    private int contar(String sql, String... args) {
-        try (Cursor c = banco.getReadableDatabase().rawQuery(sql, args)) {
-            return c.moveToFirst() ? c.getInt(0) : 0;
-        }
-    }
-
-    private boolean mudarStatus(long id, String novo, String... permitidos) {
-        StringJoiner sj = new StringJoiner(",");
-        List<String> args = new ArrayList<>();
-        args.add(String.valueOf(id));
-        for (String x : permitidos) {
-            sj.add("?");
-            args.add(x);
-        }
-        ContentValues v = new ContentValues();
-        v.put("status", novo);
-        return banco.getWritableDatabase().update("atendimento", v, "id_atendimento=? AND status IN (" + sj + ")", args.toArray(new String[0])) > 0;
-    }
-
-    private boolean conflito(long professor, String data, String inicio, String fim, long ignorar) {
-        try (Cursor c = banco.getReadableDatabase().rawQuery("SELECT 1 FROM atendimento WHERE id_professor=? AND data=? AND status<>'CANCELADO' AND id_atendimento<>? AND hora_inicio<COALESCE(?,?) AND COALESCE(hora_fim,hora_inicio)>?", new String[]{String.valueOf(professor), data, String.valueOf(ignorar), fim, inicio, inicio})) {
-            return c.moveToFirst();
-        }
-    }
-
-    private List<Atendimento> listar(String cond, long id, String status) {
-        String sql = SELECT + "WHERE " + cond;
-        List<String> a = new ArrayList<>();
-        a.add(String.valueOf(id));
-        if (status != null && !status.isEmpty()) {
-            sql += " AND t.status=?";
-            a.add(status);
-        }
-        return consultar(sql + " ORDER BY t.data,t.hora_inicio", a.toArray(new String[0]));
-    }
-
-    private List<Atendimento> consultar(String sql, String[] args) {
-        List<Atendimento> l = new ArrayList<>();
-        try (Cursor c = banco.getReadableDatabase().rawQuery(sql, args)) {
-            while (c.moveToNext()) {
-                Atendimento a = new Atendimento();
-                a.setId(c.getLong(0));
-                a.setIdSolicitacao(c.isNull(1) ? 0 : c.getLong(1));
-                a.setIdProfessor(c.getLong(2));
-                a.setIdAluno(c.getLong(3));
-                a.setIdDisciplina(c.isNull(4) ? 0 : c.getLong(4));
-                a.setTipoAtendimento(c.getString(5));
-                a.setData(c.getString(6));
-                a.setHoraInicio(c.getString(7));
-                a.setHoraFim(c.getString(8));
-                a.setModalidade(c.getString(9));
-                a.setDescricao(c.getString(10));
-                a.setStatus(c.getString(11));
-                a.setConteudoTratado(c.getString(12));
-                a.setObservacoes(c.getString(13));
-                a.setPresente(c.getInt(14) == 1);
-                a.setNomeProfessor(c.getString(15));
-                a.setNomeDisciplina(c.getString(16));
-                l.add(a);
-            }
-        }
-        return l;
-    }
-
-    private static String hoje() {
-        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-    }
-
-    private boolean dataValida(String d) {
-        return d != null && d.matches("\\d{4}-\\d{2}-\\d{2}");
+        return atendimentos;
     }
 }

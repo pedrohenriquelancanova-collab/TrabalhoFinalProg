@@ -3,7 +3,10 @@ package com.example.trabalhofinalprog;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.View;
-import android.widget.*;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -11,69 +14,82 @@ import com.example.trabalhofinalprog.controller.UsuarioController;
 import com.example.trabalhofinalprog.model.Usuario;
 
 public class CadastroActivity extends AppCompatActivity {
-    private EditText nome, email, matricula, senha, confirmaSenha;
-    private RadioGroup rg;
-    private UsuarioController controller;
+    private EditText campoNomeCompleto;
+    private EditText campoNomeUsuario;
+    private EditText campoNumeroMatricula;
+    private EditText campoSenhaAcesso;
+    private EditText campoConfirmacaoSenhaAcesso;
+    private String tipoUsuarioCadastro;
+    private UsuarioController controladorUsuario;
 
     @Override
-    protected void onCreate(Bundle b) {
-        super.onCreate(b);
+    protected void onCreate(Bundle estadoInstancia) {
+        super.onCreate(estadoInstancia);
         setContentView(R.layout.activity_cadastro_usuario);
-        controller = new UsuarioController(this);
-        nome = findViewById(R.id.etNome);
-        email = findViewById(R.id.etEmailCadastro);
-        matricula = findViewById(R.id.etMatricula);
-        senha = findViewById(R.id.etSenhaCadastro);
-        confirmaSenha = findViewById(R.id.etConfirmarSenha);
-        rg = findViewById(R.id.rgTipoUsuario);
-        email.setHint("Nome de usuário (sem @aluno/@professor)");
-        findViewById(R.id.btnCadastrarUsuario).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                cadastrar();
-            }
-        });
+
+        controladorUsuario = new UsuarioController(this);
+        campoNomeCompleto = findViewById(R.id.etNome);
+        campoNomeUsuario = findViewById(R.id.etEmailCadastro);
+        campoNumeroMatricula = findViewById(R.id.etMatricula);
+        campoSenhaAcesso = findViewById(R.id.etSenhaCadastro);
+        campoConfirmacaoSenhaAcesso = findViewById(R.id.etConfirmarSenha);
+
+        tipoUsuarioCadastro = getIntent().getStringExtra("tipoCadastro");
+        if (tipoUsuarioCadastro == null) {
+            tipoUsuarioCadastro = Usuario.PROFESSOR;
+        }
+
+        TextView tituloCadastro = findViewById(R.id.tvTituloCadastro);
+        tituloCadastro.setText(Usuario.ALUNO.equals(tipoUsuarioCadastro)
+                ? "Cadastrar aluno"
+                : "Criar conta do professor");
+        campoNumeroMatricula.setVisibility(Usuario.ALUNO.equals(tipoUsuarioCadastro) ? View.VISIBLE : View.GONE);
+        campoNomeUsuario.setHint("Nome de usuário");
+
+        Button botaoCadastrar = findViewById(R.id.btnCadastrarUsuario);
+        botaoCadastrar.setOnClickListener(visualizacao -> cadastrarUsuario());
     }
 
-    private void cadastrar() {
-        String n = nome.getText().toString().trim();
-        String login = email.getText().toString().trim();
-        String m = matricula.getText().toString().trim();
-        String s = senha.getText().toString();
-        int selecionado = rg.getCheckedRadioButtonId();
-        if (TextUtils.isEmpty(n) || TextUtils.isEmpty(login) || TextUtils.isEmpty(s) ||
-                TextUtils.isEmpty(confirmaSenha.getText().toString()) || selecionado == -1) {
-            aviso("Preencha todos os campos obrigatórios!");
+    private void cadastrarUsuario() {
+        String nomeCompleto = campoNomeCompleto.getText().toString().trim();
+        String nomeUsuario = campoNomeUsuario.getText().toString().trim();
+        String numeroMatricula = campoNumeroMatricula.getText().toString().trim();
+        String senhaAcesso = campoSenhaAcesso.getText().toString();
+        String confirmacaoSenhaAcesso = campoConfirmacaoSenhaAcesso.getText().toString();
+
+        boolean cadastroAluno = Usuario.ALUNO.equals(tipoUsuarioCadastro);
+        if (TextUtils.isEmpty(nomeCompleto) || TextUtils.isEmpty(nomeUsuario)
+                || TextUtils.isEmpty(senhaAcesso) || TextUtils.isEmpty(confirmacaoSenhaAcesso)
+                || (cadastroAluno && TextUtils.isEmpty(numeroMatricula))) {
+            mostrarAviso("Preencha os campos obrigatórios.");
             return;
         }
-        if (!s.equals(confirmaSenha.getText().toString())) {
-            aviso("As senhas não coincidem!");
+
+        if (!senhaAcesso.equals(confirmacaoSenhaAcesso)) {
+            mostrarAviso("As senhas não coincidem.");
             return;
         }
-        boolean aluno = selecionado == R.id.rbAluno;
-        if (aluno && (m.length() < 6 || !m.matches("[0-9]+"))) {
-            aviso("Informe uma matrícula numérica com pelo menos 6 dígitos!");
+
+        if (!nomeUsuario.matches("[A-Za-z0-9._-]{3,30}")) {
+            mostrarAviso("Usuário deve ter de 3 a 30 caracteres.");
             return;
         }
-        String identificador = login.replaceAll("(?i)@(aluno|professor)$", "");
-        if (!identificador.matches("[A-Za-z0-9._-]{3,30}")) {
-            aviso("Use de 3 a 30 caracteres: letras, números, ponto, hífen ou underline.");
+
+        String emailUsuarioCadastro = nomeUsuario + (cadastroAluno ? "@aluno" : "@professor");
+        String matriculaUsuarioCadastro = cadastroAluno ? numeroMatricula : null;
+        long identificadorCadastro = controladorUsuario.cadastrar(
+                nomeCompleto, emailUsuarioCadastro, matriculaUsuarioCadastro, senhaAcesso, tipoUsuarioCadastro);
+
+        if (identificadorCadastro < 0) {
+            mostrarAviso("Usuário ou matrícula já cadastrado.");
             return;
         }
-        identificador += aluno ? "@aluno" : "@professor";
-        long r = controller.cadastrar(n, identificador, aluno ? m : null, s,
-                aluno ? Usuario.ALUNO : Usuario.PROFESSOR);
-        if (r == UsuarioController.EMAIL_DUPLICADO) aviso("Este usuário já está cadastrado!");
-        else if (r == UsuarioController.MATRICULA_DUPLICADA)
-            aviso("Esta matrícula já está cadastrada!");
-        else if (r < 0) aviso("Não foi possível cadastrar o usuário.");
-        else {
-            aviso("Usuário cadastrado com sucesso!");
-            finish();
-        }
+
+        mostrarAviso("Cadastro realizado.");
+        finish();
     }
 
-    private void aviso(String msg) {
-        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+    private void mostrarAviso(String mensagemAviso) {
+        Toast.makeText(this, mensagemAviso, Toast.LENGTH_SHORT).show();
     }
 }

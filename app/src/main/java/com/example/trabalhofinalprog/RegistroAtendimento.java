@@ -2,58 +2,55 @@ package com.example.trabalhofinalprog;
 
 import android.os.Bundle;
 import android.widget.*;
-
 import androidx.appcompat.app.AppCompatActivity;
-
 import com.example.trabalhofinalprog.controller.AtendimentoController;
 import com.example.trabalhofinalprog.model.Atendimento;
-
-import java.util.Arrays;
+import java.util.*;
 
 public class RegistroAtendimento extends AppCompatActivity {
-    private Spinner situacao;
-    private EditText conteudo, observacoes;
-    private CheckBox presente;
-    private AtendimentoController controller;
-    private Atendimento atendimento;
+    private long identificadorProfessor;
+    private Atendimento atendimentoSelecionado;
+    private AtendimentoController controladorAtendimento;
+    private Spinner campoSituacao;
+    private EditText campoConteudo, campoObservacoes;
+    private CheckBox campoPresenca;
 
     @Override
-    protected void onCreate(Bundle b) {
-        super.onCreate(b);
+    protected void onCreate(Bundle estadoSalvo) {
+        super.onCreate(estadoSalvo);
         setContentView(R.layout.activity_registro_atendimento);
-        controller = new AtendimentoController(this);
-        situacao = findViewById(R.id.spSituacaoAtendimento);
-        conteudo = findViewById(R.id.etConteudoTratado);
-        observacoes = findViewById(R.id.etObservacoesAtendimento);
-        ArrayAdapter<String> a = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, Arrays.asList("REALIZADO", "FALTA"));
-        a.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        situacao.setAdapter(a);
-        long id = getIntent().getLongExtra("idAtendimento", -1);
-        atendimento = controller.buscarPorId(id);
-        if (atendimento == null) {
-            Toast.makeText(this, "Atendimento não encontrado.", Toast.LENGTH_SHORT).show();
+        identificadorProfessor = getIntent().getLongExtra("idUsuario", -1);
+        controladorAtendimento = new AtendimentoController(this);
+        long identificadorAtendimentoSelecionado = getIntent().getLongExtra("idAtendimento", -1);
+        atendimentoSelecionado = controladorAtendimento.buscarPorId(identificadorAtendimentoSelecionado,
+                identificadorProfessor);
+        if (atendimentoSelecionado == null) {
             finish();
             return;
         }
-        conteudo.setText(atendimento.getConteudoTratado());
-        observacoes.setText(atendimento.getObservacoes());
-        int checkId = getResources().getIdentifier("cbPresente", "id", getPackageName());
-        if (checkId != 0) {
-            presente = findViewById(checkId);
-            presente.setChecked(atendimento.isPresente());
-        }
-        findViewById(R.id.btnSalvarRegistro).setOnClickListener(v -> salvar());
+        campoSituacao = findViewById(R.id.spSituacaoAtendimento);
+        campoConteudo = findViewById(R.id.etConteudoTratado);
+        campoObservacoes = findViewById(R.id.etObservacoesAtendimento);
+        campoPresenca = findViewById(R.id.cbPresente);
+        ArrayAdapter<String> adaptadorSituacoes = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item,
+                Arrays.asList("REALIZADO", "FALTA"));
+        adaptadorSituacoes.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        campoSituacao.setAdapter(adaptadorSituacoes);
+        campoConteudo.setText(atendimentoSelecionado.getConteudoTratado());
+        campoObservacoes.setText(atendimentoSelecionado.getObservacoes());
+        campoPresenca.setChecked(atendimentoSelecionado.isPresente());
+        findViewById(R.id.btnSalvarRegistro).setOnClickListener(visualizacao -> salvar());
     }
 
     private void salvar() {
-        String estado = situacao.getSelectedItem().toString();
-        boolean compareceu = presente == null || presente.isChecked();
-        if (!controller.registrarResultado(atendimento.getId(), estado, conteudo.getText().toString().trim(),
-                observacoes.getText().toString().trim(), compareceu)) {
-            Toast.makeText(this, "Não foi possível salvar o registro.", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        Toast.makeText(this, "Atendimento registrado!", Toast.LENGTH_SHORT).show();
-        finish();
+        String statusSelecionado = campoSituacao.getSelectedItem().toString();
+        boolean registroSalvo = controladorAtendimento.registrarResultado(atendimentoSelecionado.getId(),
+                identificadorProfessor, statusSelecionado, campoConteudo.getText().toString().trim(),
+                campoObservacoes.getText().toString().trim(), campoPresenca.isChecked());
+        if (registroSalvo) {
+            Toast.makeText(this, "Registro salvo.", Toast.LENGTH_SHORT).show();
+            finish();
+        } else
+            Toast.makeText(this, "Não foi possível salvar.", Toast.LENGTH_SHORT).show();
     }
 }
